@@ -19,7 +19,7 @@ Dizer se o build/teste/lint pedido passa, e, se falhar, onde e por quê, em até
   Sem o tipo → `unit`.
 
 ## Passos
-1. Ler o comando em `~/Documents/Repo/project-specs/harness/projects.toml` (bloco do slug, campo `comandos`).
+1. Ler o comando em `project-specs/harness/projects.toml` (bloco do slug, campo `comandos`).
 2. Rodar o menor comando que cobre o pedido (unit antes de integração, salvo se a tarefa tocar persistência), só dentro do repo pedido.
 3. Falhou → extrair os testes que falharam, a mensagem e o `arquivo:linha` do primeiro frame no código do projeto.
 

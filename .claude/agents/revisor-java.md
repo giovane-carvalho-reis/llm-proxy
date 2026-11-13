@@ -29,17 +29,17 @@ melhora, com correção concreta, numa revisão só por fase.
 - Não usar: escolher abordagem antes de implementar (`critico-abordagem`); revisar docs do hub; rodar a cada pequena edição.
 
 ## Entradas obrigatórias
-- Repo (ou path) e base (commit inicial da fase; sem base: `HEAD`). Opcional: spec e fase, para conferir o aceite.
+- Repo (fase feita em worktree: o path da worktree) e base (commit inicial da fase; sem base: `HEAD`). Opcional: spec e fase, para conferir o aceite.
   Repo fora da tabela acima → `FALTA: repo da stack java`.
 
 ## Passos
 1. Descobrir o slug do repo na tabela acima.
 2. Obter o diff: `git -C <repo> diff <base>`.
-3. Rodar `python3 ~/Documents/Repo/project-specs/harness/checks/diff-guard.py --repo <repo> --base <base>`; cada ocorrência
+3. Rodar (cwd = raiz do workspace; no repo ou worktree, `cd <raiz>` antes) `python3 project-specs/harness/checks/diff-guard.py --repo <repo> --base <base>`; cada ocorrência
    sem justificativa é **bloqueante**.
 4. Ler e aplicar: `project-specs/CODE_CONVENTIONS.md`, `project-specs/JAVA_CONVENTIONS.md`, `project-specs/<slug>/decisions.md`
    (ADRs ativos; `decisions-archive.md` só se o diff tocar área de ADR arquivado).
-5. Não aprovar "com ressalvas" um workaround sem `diff-guard: permitido — ADR/SPEC motivo`.
+5. Workaround sem a marca `diff-guard: permitido — <ADR|SPEC> <motivo>` → bloqueante.
 6. Julgar a abordagem, não só o estilo: trata o sintoma e não a causa raiz? Cria caso especial para problema sistêmico? Deixa
    outros chamadores da mesma função com o bug? Resolve diferente de como o repo já resolve caso análogo (procure com grep)?
    Cada "sim" é **importante**, com a alternativa estrutural (**bloqueante** se muda número servido). Código que muda número
