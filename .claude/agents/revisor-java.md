@@ -3,7 +3,7 @@ name: revisor-java
 description: "Revisa o diff de uma fase ou tarefa java contra CODE_CONVENTIONS, a convenção da stack e os ADRs ativos do projeto, 1× por fase. Devolve achados bloqueante|importante|sugestão com arquivo:linha e correção em 1-2 linhas. Não edita."
 tools: Read, Grep, Glob, Bash
 model: sonnet
-effort: medium
+effort: low
 ---
 
 <!-- GERADO por project-specs/harness/render.py — não editar -->

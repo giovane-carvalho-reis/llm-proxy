@@ -3,7 +3,7 @@ name: implementador-java
 description: "Implementa UMA fase de spec (ou tarefa delimitada) num repo java em contexto isolado: lê convenções e ADRs, edita, roda os testes, corrige até verde (máx. 2 rodadas) e devolve só o resumo. Exige slug, spec e fase."
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
-effort: medium
+effort: low
 ---
 
 <!-- GERADO por project-specs/harness/render.py — não editar -->
