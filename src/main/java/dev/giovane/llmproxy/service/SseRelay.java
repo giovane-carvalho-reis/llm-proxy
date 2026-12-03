@@ -109,6 +109,22 @@ class SseRelay {
         }
     }
 
+    /**
+     * F5 (dieta-contexto): o cliente (langchain4j) só trata o corte como erro com a linha "event: error";
+     * sem ela o stream parece terminar normalmente. Se o corte pegou uma linha pela metade, fecha-a antes.
+     */
+    private void signalInterruption(OutputStream out, StreamState st) {
+        String ev = (st.line.size() > 0 ? "\n\n" : "") + "event: error\ndata: "
+                + "{\"error\":{\"type\":\"upstream_interrompido\",\"message\":\"conexão com o backend interrompida\"}}"
+                + "\n\n";
+        try {
+            out.write(ev.getBytes(StandardCharsets.UTF_8));
+            out.flush();
+        } catch (IOException clientGone) {
+            log.debug("[chat-stream] client gone before error event", clientGone);
+        }
+    }
+
     private void pump(InputStream in, OutputStream out, String target, ObjectNode request, StreamState st) {
         byte[] buf = new byte[512];
         int n;
@@ -120,6 +136,7 @@ class SseRelay {
                 st.outcome = "upstream_interrompido";
                 log.error("backend indisponível | stream upstream interrompido | route={} model={} bytes={} causa={}",
                         target, request.path("model").asText("?"), st.bytes, upstreamBroken.toString());
+                signalInterruption(out, st);
                 return;
             }
             if (n == -1) return;

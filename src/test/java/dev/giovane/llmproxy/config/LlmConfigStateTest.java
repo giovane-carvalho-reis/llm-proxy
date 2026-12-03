@@ -34,6 +34,21 @@ class LlmConfigStateTest {
     }
 
     @Test
+    void overridePreservesOpenrouterToggles() {
+        var base = new ProxyProperties.Upstream("https://openrouter.ai/api", "env-key", "env-model", null,
+                false, false, true);
+        LlmConfigState state = new LlmConfigState();
+        state.setOpenrouterApiKey("override-key");
+
+        ProxyProperties.Upstream result = state.effective(Router.OPENROUTER, base);
+
+        assertThat(result.apiKey()).isEqualTo("override-key");
+        assertThat(result.usageAccounting()).isFalse();
+        assertThat(result.promptCache()).isFalse();
+        assertThat(result.reasoningDefaultOff()).isTrue();
+    }
+
+    @Test
     void settingEmptyStringClearsOverrideAndFallsBackToBase() {
         LlmConfigState state = new LlmConfigState();
         state.setOpenrouterApiKey("override-key");

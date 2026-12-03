@@ -893,14 +893,18 @@ class ProxyServiceTest {
         var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
         appender.start();
         logger.addAppender(appender);
+        var delivered = new ByteArrayOutputStream();
         try {
             TestServices.proxy(rawProps, new LlmConfigState(), mapper)
                     .completions("{\"messages\":[],\"stream\":true}", "openrouter", null)
-                    .getBody().writeTo(new ByteArrayOutputStream());
+                    .getBody().writeTo(delivered);
         } finally {
             logger.detachAppender(appender);
             raw.close();
         }
+        assertThat(delivered.toString(StandardCharsets.UTF_8)).contains("event: error\ndata: "
+                + "{\"error\":{\"type\":\"upstream_interrompido\",\"message\":");
+        assertThat(delivered.toString(StandardCharsets.UTF_8)).endsWith("}}\n\n");
         assertThat(appender.list).anyMatch(e -> e.getLevel() == ch.qos.logback.classic.Level.ERROR
                 && e.getFormattedMessage().contains("backend indisponível"));
         assertThat(appender.list.stream().map(e -> e.getFormattedMessage()))

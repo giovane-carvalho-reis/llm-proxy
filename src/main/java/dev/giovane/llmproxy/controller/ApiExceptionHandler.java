@@ -18,8 +18,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Maps caller errors to 400 in the OpenAI error shape, so clients' SDKs parse them like upstream errors. */
 @RestControllerAdvice
@@ -38,8 +36,6 @@ class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("error", error));
     }
 
-    private static final Pattern URI_IN_MESSAGE = Pattern.compile("for \"([^\"]+)\"");
-
     /** D7: backend inalcançável → 502; timeout (na cadeia de causas) → 504; demais erros de cliente HTTP → 500 api_error. */
     @ExceptionHandler(RestClientException.class)
     ResponseEntity<Map<String, Object>> restClientFailure(RestClientException e) {
@@ -50,10 +46,11 @@ class ApiExceptionHandler {
                     "message", "erro interno ao chamar o backend",
                     "type", "api_error")));
         }
-        Matcher uri = URI_IN_MESSAGE.matcher(String.valueOf(e.getMessage()));
+        // F5: a URL interna (ex.: host.docker.internal) fica só no log, nunca no corpo.
+        log.warn("upstream indisponível | causa={}", e.getMessage());
         return ResponseEntity.status(failure == UpstreamFailure.TIMEOUT ? HttpStatus.GATEWAY_TIMEOUT : HttpStatus.BAD_GATEWAY)
                 .body(Map.of("error", Map.of(
-                        "message", "backend indisponível: " + (uri.find() ? uri.group(1) : "upstream"),
+                        "message", "backend indisponível",
                         "type", "upstream_unavailable")));
     }
 

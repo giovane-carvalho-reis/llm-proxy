@@ -44,10 +44,13 @@ public class UpstreamHttp {
         this.catalog = buildClient(props.routing().catalogReadTimeout(), utf8);
     }
 
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(10);
+
     private static RestClient buildClient(Duration readTimeout, StringHttpMessageConverter utf8) {
         return RestClient.builder()
                 .requestFactory(ClientHttpRequestFactories.get(
-                        ClientHttpRequestFactorySettings.DEFAULTS.withReadTimeout(readTimeout)))
+                        ClientHttpRequestFactorySettings.DEFAULTS
+                                .withConnectTimeout(CONNECT_TIMEOUT).withReadTimeout(readTimeout)))
                 .messageConverters(converters -> {
                     converters.removeIf(c -> c instanceof StringHttpMessageConverter);
                     converters.add(0, utf8);

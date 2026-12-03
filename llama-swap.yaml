@@ -4,7 +4,7 @@
 # GPU is shared. Flags below are copied verbatim from those scripts — only --port is ${PORT}
 # (llama-swap assigns it so it can proxy to the server it started).
 #
-# Run:  llama-swap --config llama-swap.yaml --listen 0.0.0.0:8080
+# Run:  llama-swap --config llama-swap.yaml --listen 172.17.0.1:8080  (IP da bridge docker; não expor em 0.0.0.0)
 # llm-proxy's llama-cpp.base-url already points here (:8080).
 #
 # Embeddings (bge-m3) live in their own non-swap group below: they coexist with whichever

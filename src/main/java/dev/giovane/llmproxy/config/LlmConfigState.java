@@ -87,6 +87,7 @@ public class LlmConfigState {
         if (Objects.equals(apiKey, base.apiKey()) && Objects.equals(defaultModel, base.defaultModel())) {
             return base;
         }
-        return new ProxyProperties.Upstream(base.baseUrl(), apiKey, defaultModel, base.temperature());
+        return new ProxyProperties.Upstream(base.baseUrl(), apiKey, defaultModel, base.temperature(),
+                base.usageAccounting(), base.promptCache(), base.reasoningDefaultOff());
     }
 }

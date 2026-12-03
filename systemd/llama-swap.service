@@ -13,7 +13,7 @@ Environment=MALLOC_TRIM_THRESHOLD_=131072
 EnvironmentFile=%h/Documentos/repo/llm-proxy/.env
 ExecStart=%h/Documentos/Repo/llama-swap/llama-swap \
   --config %h/Documentos/repo/llm-proxy/llama-swap.yaml \
-  --listen 0.0.0.0:8080
+  --listen 172.17.0.1:8080
 # Teto de RAM do cgroup. Histórico (2026-08-09): 18G inicial -> reduzido pra 10G achando que o
 # unico consumidor relevante era o bge-m3 sozinho (na epoca ainda parecia vazamento). Depois de
 # achar a causa raiz real (prompt cache do llama.cpp, ver decisions.md) e medir o cenario de dois

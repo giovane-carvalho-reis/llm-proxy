@@ -97,7 +97,15 @@ class ApiExceptionHandlerTest {
                 .perform(post("/v1/embeddings").contentType(MediaType.APPLICATION_JSON).content("{\"input\":\"x\"}"))
                 .andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.error.type").value("upstream_unavailable"))
-                .andExpect(jsonPath("$.error.message").value(Matchers.startsWith("backend indisponível: ")));
+                .andExpect(jsonPath("$.error.message").value(Matchers.is("backend indisponível")));
+    }
+
+    @Test
+    void badGatewayBodyDoesNotLeakInternalUrl() throws Exception {
+        mvcFor("http://host.docker.internal:1", Duration.ofMinutes(1), null)
+                .perform(post("/v1/embeddings").contentType(MediaType.APPLICATION_JSON).content("{\"input\":\"x\"}"))
+                .andExpect(jsonPath("$.error.message").value(Matchers.not(Matchers.containsString("host.docker.internal"))))
+                .andExpect(jsonPath("$.error.message").value(Matchers.not(Matchers.containsString("http"))));
     }
 
     @Test
@@ -107,7 +115,7 @@ class ApiExceptionHandlerTest {
                         .content("{\"model\":\"qwen3-14b\",\"messages\":[{\"role\":\"user\",\"content\":\"oi\"}]}"))
                 .andExpect(status().isBadGateway())
                 .andExpect(jsonPath("$.error.type").value("upstream_unavailable"))
-                .andExpect(jsonPath("$.error.message").value(Matchers.startsWith("backend indisponível: ")));
+                .andExpect(jsonPath("$.error.message").value(Matchers.is("backend indisponível")));
     }
 
     @Test

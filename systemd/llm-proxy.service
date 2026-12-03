@@ -1,16 +1,17 @@
 [Unit]
-Description=llm-proxy — OpenAI-compatible routing gateway (:8090)
+Description=llm-proxy — OpenAI-compatible routing gateway (:8091)
 After=network.target llama-swap.service
 # Wants (not Requires): the proxy tolerates the backend being down (is_available() degrades),
 # so a llama-swap restart must not drag the proxy down with it.
 Wants=llama-swap.service
 
 [Service]
-WorkingDirectory=%h/Documentos/repo/llm-proxy
+WorkingDirectory=%h/Documents/Repo/llm-proxy
 # Build first: mvn -q package -DskipTests  (produces target/llm-proxy-0.1.0.jar)
-ExecStart=/usr/bin/java -jar %h/Documentos/repo/llm-proxy/target/llm-proxy-0.1.0.jar
-# Optional: OPENROUTER_API_KEY, LLM_SPEED_TOKEN_THRESHOLD, etc. The leading - makes it optional.
-EnvironmentFile=-%h/Documentos/repo/llm-proxy/.env
+ExecStart=/usr/bin/java -jar %h/Documents/Repo/llm-proxy/target/llm-proxy-0.1.0.jar
+# Obrigatório (sem "-"): o .env deve definir INTERNAL_TOKEN e LLM_PROXY_ADMIN_TOKEN; opcionais:
+# OPENROUTER_API_KEY, LLM_SPEED_TOKEN_THRESHOLD, etc.
+EnvironmentFile=%h/Documents/Repo/llm-proxy/.env
 Restart=on-failure
 RestartSec=3
 
