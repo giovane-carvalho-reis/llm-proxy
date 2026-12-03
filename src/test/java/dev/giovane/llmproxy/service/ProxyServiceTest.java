@@ -911,6 +911,57 @@ class ProxyServiceTest {
                 .anyMatch(m -> m.contains("outcome=upstream_interrompido") && m.contains("(stream)"));
     }
 
+    /** F5: corte no meio de uma linha -> a linha parcial é fechada com \n\n antes do event: error. */
+    @Test
+    void streamCutMidLineClosesPartialLineBeforeErrorEvent() throws Exception {
+        // HttpServer do JDK sempre termina o chunked limpo; socket cru corta sem o chunk terminador.
+        var raw = new ServerSocket(0);
+        Thread t = new Thread(() -> {
+            try (var sock = raw.accept()) {
+                var in = sock.getInputStream();
+                byte[] b = new byte[8192];
+                in.read(b); // cabeçalhos + corpo pequeno da requisição
+                var os = sock.getOutputStream();
+                os.write(("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
+                        + "Transfer-Encoding: chunked\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+                for (String c : new String[] {"a", "b"}) {
+                    String ev = "data: {\"choices\":[{\"delta\":{\"content\":\"" + c + "\"}}]}\n\n";
+                    os.write((Integer.toHexString(ev.length()) + "\r\n" + ev + "\r\n").getBytes(StandardCharsets.UTF_8));
+                    os.flush();
+                }
+                String partial = "data: {\"choices\":[{\"del";
+                os.write((Integer.toHexString(partial.length()) + "\r\n" + partial + "\r\n").getBytes(StandardCharsets.UTF_8));
+                os.flush();
+                sock.setSoLinger(true, 0); // RST: queda abrupta
+            } catch (IOException ignored) {
+                // teste
+            }
+        });
+        t.start();
+        ProxyProperties.Upstream up = new ProxyProperties.Upstream("http://localhost:" + raw.getLocalPort(), "k",
+                "anthropic/claude-haiku-5.5", 0.0, null, null);
+        ProxyProperties rawProps = new ProxyProperties(up, up, up, up,
+                new ProxyProperties.Routing(8000, Duration.ofMinutes(1)), "", List.of(), List.of());
+        var logger = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger("dev.giovane.llmproxy.service");
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        var delivered = new ByteArrayOutputStream();
+        try {
+            TestServices.proxy(rawProps, new LlmConfigState(), mapper)
+                    .completions("{\"messages\":[],\"stream\":true}", "openrouter", null)
+                    .getBody().writeTo(delivered);
+        } finally {
+            logger.detachAppender(appender);
+            raw.close();
+        }
+        assertThat(delivered.toString(StandardCharsets.UTF_8)).contains("\"del\n\nevent: error\ndata: {");
+        assertThat(appender.list).anyMatch(e -> e.getLevel() == ch.qos.logback.classic.Level.ERROR
+                && e.getFormattedMessage().contains("backend indisponível"));
+        assertThat(appender.list.stream().map(e -> e.getFormattedMessage()))
+                .anyMatch(m -> m.contains("outcome=upstream_interrompido") && m.contains("(stream)"));
+    }
+
     /** N1/D5: cliente cai (write falha) -> sem ERROR, outcome=cliente_desconectou. */
     @Test
     void streamClientGoneLogsNoErrorAndOutcome() throws Exception {

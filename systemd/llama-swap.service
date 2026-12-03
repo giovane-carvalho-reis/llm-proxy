@@ -1,18 +1,19 @@
 [Unit]
 Description=llama-swap — on-demand llama-server supervisor (qwen3-14b <-> qwen3-35b, :8080)
-After=network.target
+After=network.target docker.service
+Wants=docker.service
 
 [Service]
 # libllama-server-impl.so vive ao lado do binario (llama-cpp-turboquant/build/bin), fora do
 # ld.so padrao — sem isso llama-server falha com "error while loading shared libraries".
-Environment=LD_LIBRARY_PATH=%h/Documentos/repo/llama-cpp-turboquant/build/bin
+Environment=LD_LIBRARY_PATH=%h/Documents/Repo/llama-cpp-turboquant/build/bin
 # E2 do diagnóstico de vazamento (bge-m3): reduziu MB/requisição vazados em ~17% (fragmentação
 # de arena do glibc é contribuinte menor, não a causa principal). Ver decisions.md.
 Environment=MALLOC_ARENA_MAX=2
 Environment=MALLOC_TRIM_THRESHOLD_=131072
-EnvironmentFile=%h/Documentos/repo/llm-proxy/.env
-ExecStart=%h/Documentos/Repo/llama-swap/llama-swap \
-  --config %h/Documentos/repo/llm-proxy/llama-swap.yaml \
+EnvironmentFile=%h/Documents/Repo/llm-proxy/.env
+ExecStart=%h/Documents/Repo/llama-swap/llama-swap \
+  --config %h/Documents/Repo/llm-proxy/llama-swap.yaml \
   --listen 172.17.0.1:8080
 # Teto de RAM do cgroup. Histórico (2026-08-09): 18G inicial -> reduzido pra 10G achando que o
 # unico consumidor relevante era o bge-m3 sozinho (na epoca ainda parecia vazamento). Depois de
